@@ -41,7 +41,7 @@
       <template v-else-if="session">
         <TeacherSessionJoinCodeDisplay :access-code="session.accessCode" :template-name="session.assignmentTemplate?.name || 'Live Assignment'" :active="session.active" />
 
-        <TeacherSessionSessionMetricsGrid :stats="sessionStats" />
+        <TeacherSessionMetricsGrid :stats="sessionStats" />
 
         <TeacherSessionStudentTrackerTable :students="studentProgressList" @inspect="handleInspectStudent" />
 

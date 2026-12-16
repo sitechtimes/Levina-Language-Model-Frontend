@@ -36,7 +36,7 @@
             </td>
             <td class="py-3 text-center">
               <NuxtLink
-                :to="`/teacher/session/${s.id}`"
+                :to="`/teacher/sessions/${s.id}`"
                 class="du-btn du-btn-xs rounded-lg"
                 :class="s.active ? 'bg-green-accent text-white hover:brightness-110' : 'bg-neutral-200 dark:bg-neutral-700'"
               >

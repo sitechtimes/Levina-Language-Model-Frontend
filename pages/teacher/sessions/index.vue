@@ -6,9 +6,9 @@
         <p class="text-sm text-neutral-500 dark:text-neutral-400">Host synchronous, live assignment sessions for your class with a temporary 6-character access code.</p>
       </div>
 
-      <TeacherSessionSessionLauncherCard :templates="templates" :loading="loadingTemplates" :is-hosting="isHosting" :error="hostError" @host="handleHostSession" />
+      <TeacherSessionLauncherCard :templates="templates" :loading="loadingTemplates" :is-hosting="isHosting" :error="hostError" @host="handleHostSession" />
 
-      <TeacherSessionSessionHistoryTable :sessions="userSessions" :loading="loadingSessions" @refresh="fetchSessions" />
+      <TeacherSessionHistoryTable :sessions="userSessions" :loading="loadingSessions" @refresh="fetchSessions" />
     </div>
   </div>
 </template>
@@ -74,7 +74,7 @@ async function handleHostSession(templateId: number) {
     return;
   }
 
-  await router.push(`/teacher/session/${data.id}`);
+  await router.push(`/teacher/sessions/${data.id}`);
 }
 
 onMounted(() => {
