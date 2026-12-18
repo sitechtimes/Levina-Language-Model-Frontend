@@ -49,7 +49,8 @@ async function startSession() {
 
 onMounted(() => {
   if (route.query.code) {
-    accessCode.value = String(route.query.code).trim().toUpperCase();
+    // codes are lowercase and matched exactly by the backend; the input only displays them uppercase
+    accessCode.value = String(route.query.code).replace(/\s+/g, "").toLowerCase();
   }
 });
 </script>
