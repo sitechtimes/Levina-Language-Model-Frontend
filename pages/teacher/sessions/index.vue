@@ -16,6 +16,7 @@
 <script setup lang="ts">
 definePageMeta({
   layout: "teacher",
+  middleware: "role-check",
   requiresAuth: true,
   redirectIfAuth: false,
   allowedRoles: ["teacher"]
@@ -34,7 +35,7 @@ const isHosting = ref(false);
 const hostError = ref("");
 
 const userSessions = computed(() => {
-  if (!userStore.userId) return allSessions.value;
+  if (userStore.userId == null) return [];
   return allSessions.value.filter((s) => s.host === userStore.userId).sort((a, b) => b.id - a.id);
 });
 
