@@ -100,8 +100,20 @@ export function calculateClassStats(results: StudentAssignmentResult[]): ClassAs
 }
 
 /**
+ * Whether a student has saved an answer to a session question.
+ *
+ * Session answers are saved live through `update_answer`, which never sets the per-question
+ * `submitted` flag, so a non-blank text answer or any audio answer is what counts as answered.
+ */
+export function isSessionQuestionAnswered(questionInstance: SessionQuestionInstance | undefined): boolean {
+  if (!questionInstance) return false;
+  return Boolean(questionInstance.textAnswer?.trim()) || Boolean(questionInstance.audioAnswer);
+}
+
+/**
  * Grades a session question instance.
  * MCQ text questions are compared case-insensitively; non-MCQ / audio questions return pending-review.
+ * An unanswered MCQ is incorrect.
  */
 export function autoGradeSessionQuestion(question: SessionQuestion, questionInstance: SessionQuestionInstance | undefined): QuestionGrade {
   if (question.questionType !== "MCQ") {
@@ -112,11 +124,11 @@ export function autoGradeSessionQuestion(question: SessionQuestion, questionInst
     return { status: QUESTION_GRADE_STATUS.PENDING_REVIEW };
   }
 
-  if (!questionInstance || !questionInstance.submitted) {
+  if (!isSessionQuestionAnswered(questionInstance)) {
     return { status: QUESTION_GRADE_STATUS.INCORRECT };
   }
 
-  const studentAnswer = questionInstance.textAnswer?.trim().toLowerCase();
+  const studentAnswer = questionInstance?.textAnswer?.trim().toLowerCase();
   const correctAnswer = question.textAnswer?.trim().toLowerCase();
 
   if (!studentAnswer || !correctAnswer) {
@@ -132,6 +144,7 @@ export function autoGradeSessionQuestion(question: SessionQuestion, questionInst
 
 /**
  * Aggregates question grades for a single student in a live session.
+ * Unanswered questions add to no count, so mid-session accuracy reflects only what the student has answered.
  */
 export function gradeSessionAttempt(
   questions: SessionQuestion[],
@@ -149,9 +162,8 @@ export function gradeSessionAttempt(
 
   for (const q of questions) {
     const qi = instanceMap.get(q.id);
-    if (qi && qi.submitted) {
-      answeredCount++;
-    }
+    if (!isSessionQuestionAnswered(qi)) continue;
+    answeredCount++;
     const status = autoGradeSessionQuestion(q, qi).status;
     if (status === QUESTION_GRADE_STATUS.CORRECT) correctCount++;
     else if (status === QUESTION_GRADE_STATUS.INCORRECT) incorrectCount++;
